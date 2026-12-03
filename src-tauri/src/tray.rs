@@ -27,11 +27,11 @@ pub fn resolve_tray_action(menu_id: &str) -> Option<TrayAction> {
     }
 }
 
-/// Unminimizes, reveals, and focuses the main application window.
+/// Shows, unminimizes, and focuses the main application window.
 pub fn restore_main_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-        let _ = window.unminimize();
         let _ = window.show();
+        let _ = window.unminimize();
         let _ = window.set_focus();
     }
 }

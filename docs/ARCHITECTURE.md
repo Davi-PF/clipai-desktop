@@ -23,8 +23,8 @@ flowchart LR
 
     subgraph Core["Native Rust Core (src-tauri/src)"]
         Tray["tray/ (Implemented Sprint 0)"]
-        Auth["auth/ (Planned Sprint 1)"]
-        Hotkey["hotkey/ (Planned Sprint 1/2)"]
+        Auth["auth/ (Implemented Sprint 1)"]
+        Hotkey["hotkey/ (Planned Sprint 2)"]
         Capture["capture/ (Planned Sprint 2)"]
         Encoder["encoder/ (Planned Sprint 2/3)"]
         Upload["upload/ (Planned Sprint 3)"]
@@ -68,8 +68,8 @@ flowchart LR
 | :--- | :---: | :--- |
 | `main.rs` & `lib.rs` | **Sprint 0** | Entry point, Windows subsystem attribute (`windows_subsystem = "windows"` in release), Tauri builder setup, event hooks, and command registration. |
 | `commands/` (`commands.rs` in Sprint 0) | **Sprint 0** | Thin `#[tauri::command]` boundary functions (`get_app_info` in Sprint 0), input validation, and typed serializable DTOs. |
-| `tray/` (`tray.rs` in Sprint 0) | **Sprint 0** | Native Windows System Tray icon (`tray-icon` feature), PT-BR context menu (`Abrir CLIPAÍ`, `Sair`), left-click window restore, and `CloseRequested` hide-to-tray interception. |
-| `auth/` | *Sprint 1* | Deep Link callback handling (`clipai://auth/callback?code=...`), single-instance handoff, PKCE code exchange with `clipai-api`, Refresh Token persistence via `keyring`, and in-memory `access_token` single-flight refresh. |
+| `tray/` (`tray.rs`) | **Sprint 0** | Native Windows System Tray icon (`tray-icon` feature), PT-BR context menu (`Abrir CLIPAÍ`, `Sair`), left-click window restore, and `CloseRequested` hide-to-tray interception. |
+| `auth/` (`mod.rs`, `deep_link.rs`, `keyring_store.rs`) | **Sprint 1** | Deep Link callback handling (`clipai://auth/callback?code=...&state=...`), single-instance handoff, CSRF `state` validation, one-time code exchange with `clipai-api`, Refresh Token persistence via `keyring`, and in-memory `access_token` single-flight refresh. |
 | `hotkey/` | *Sprint 1/2* | Global keyboard shortcut registration (`F8` default) via `tauri-plugin-global-shortcut` with conflict detection and user-configurable rebinding. |
 | `capture/` | *Sprint 2* | Foreground active game window detection (Win32), WGC frame acquisition (`windows` crate), and WASAPI Loopback + optional microphone audio stream capture. |
 | `encoder/` | *Sprint 2/3* | Hardware encoder detection (`NVENC` -> `AMF` -> `QuickSync`), circular Replay Buffer (`30s` / `60s`, `720p` / `1080p` @ `60fps`), lossless/fast clip trimming, and WebP thumbnail extraction. |
@@ -77,7 +77,7 @@ flowchart LR
 
 ---
 
-## 3. Deep Link Authentication Flow (`clipai://` + `keyring`) — Planned Sprint 1
+## 3. Deep Link Authentication Flow (`clipai://` + `keyring`) — Implemented Sprint 1
 
 To avoid embedding browser login forms or storing passwords/refresh tokens in WebView `localStorage`, authentication delegates interactive login to the user's system browser and returns via a registered custom URI scheme:
 
@@ -90,22 +90,22 @@ sequenceDiagram
     participant API as clipai-api (FastAPI)
     participant Creds as Windows Credential Manager (keyring)
 
-    User->>App: Clicks "Entrar com CLIPAÍ"
-    App->>App: Generates PKCE code_verifier / code_challenge + state
-    App->>Browser: Opens ${VITE_WEB_URL}/auth/desktop?challenge=...&state=...
+    User->>App: Clicks "ENTRAR PELO NAVEGADOR"
+    App->>App: Generates random single-use CSRF state (Mutex<Option<String>>)
+    App->>Browser: Opens ${VITE_WEB_URL}/auth/desktop?state=...
     User->>Browser: Authenticates (email/password + optional 2FA or Discord)
-    Browser->>API: Issues short-lived single-use auth code
+    Browser->>API: POST /api/v1/auth/desktop/code (single-use 60s code)
     Browser->>App: Redirects to clipai://auth/callback?code=...&state=...
-    App->>App: Single-instance plugin forwards Deep Link & verifies state
-    App->>API: POST /api/v1/auth/desktop/token (code + code_verifier)
-    API-->>App: 200 OK (access_token [15m], refresh_token, user)
-    App->>Creds: Stores refresh_token securely via keyring crate
-    App->>App: Keeps access_token in Rust memory only; emits auth-ready to UI
+    App->>App: Single-instance + deep-link validates & consumes state, focuses window
+    App->>API: POST /api/v1/auth/desktop/exchange (code)
+    API-->>App: 200 OK (access_token [15m], refresh_token [30d], user)
+    App->>Creds: Stores refresh_token securely via keyring crate (service: com.clipai.desktop)
+    App->>App: Keeps access_token in JS memory only; refreshes via /auth/desktop/refresh
 ```
 
 ### Credential Storage Rules
-- **Refresh Token:** Persisted exclusively in Windows Credential Manager (`keyring` crate, service `com.clipai.desktop`), never in plaintext JSON, SQLite, or WebView `localStorage`.
-- **Access Token:** Held strictly in thread-safe Rust memory (`Arc<RwLock<Option<SessionState>>>`) with single-flight refresh on `401 TOKEN_EXPIRED`.
+- **Refresh Token:** Persisted exclusively in Windows Credential Manager (`keyring` crate, service `com.clipai.desktop`, account `refresh_token`), never in plaintext JSON, SQLite, `sessionStorage`, or `localStorage`.
+- **Access Token:** Held strictly in memory with single-flight `401` refresh rotation against `POST /api/v1/auth/desktop/refresh` and revocation via `POST /api/v1/auth/desktop/logout`.
 
 ---
 
