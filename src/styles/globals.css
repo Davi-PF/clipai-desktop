@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Typography */
+  --font-bebas-neue: 'Bebas Neue';
+  --font-jetbrains-mono: 'JetBrains Mono';
+
+  /* Base Dark Mode Frio Palette */
+  --bg-deep: #061c2c;
+  --bg-surface: #193347;
+  --bg-elevated: #334b60;
+  --border-muted: #4f6478;
+  --text-muted: #6c7f91;
+  --text-secondary: #91a1b2;
+  --text-primary: #b7c7d6;
+
+  /* Semantic Colors */
+  --color-danger-text: #f06a76;
+  --color-danger-primary: #d93848;
+  --color-danger-surface: #8c2332;
+
+  --color-warning-primary: #e8b04b;
+
+  --color-success-primary: #2eb886;
+  --color-success-surface: #1d6f56;
+
+  /* Bento Geometry */
+  --radius-bento: 18px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --border-width-bento: 1.5px;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-deep);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-deep);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(79, 100, 120, 0.45);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(46, 184, 134, 0.65);
+  }
+}
