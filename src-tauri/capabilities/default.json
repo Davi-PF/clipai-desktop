@@ -7,6 +7,9 @@
     "core:default",
     "opener:allow-open-url",
     "opener:allow-default-urls",
-    "deep-link:default"
+    "deep-link:default",
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-is-registered"
   ]
 }
