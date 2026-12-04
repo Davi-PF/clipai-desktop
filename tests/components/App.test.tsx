@@ -65,6 +65,32 @@ describe('CLIPAÍ Desktop Auth & Diagnostic App', () => {
       switch (command) {
         case 'get_app_info':
           return MOCK_APP_INFO;
+        case 'get_encoder_info':
+          return {
+            ffmpeg_available: true,
+            ffmpeg_path: 'ffmpeg.exe',
+            encoder_id: 'h264_nvenc',
+            label: 'NVIDIA NVENC',
+            is_hardware: true,
+            diagnostic_message: null,
+          };
+        case 'get_recording_status':
+          return {
+            is_recording: false,
+            config: {
+              buffer_duration_secs: 30,
+              resolution: '1080p',
+              fps: 60,
+              hotkey: 'F8',
+              capture_mic: false,
+            },
+            active_encoder: null,
+            buffer_dir: 'C:/Temp/clipai-buffer',
+            clips_dir: 'C:/Local/clips',
+            last_error: null,
+          };
+        case 'list_local_clips':
+          return [];
         case 'get_stored_refresh_token':
           return storedToken;
         case 'store_refresh_token':
@@ -216,6 +242,35 @@ describe('CLIPAÍ Desktop Auth & Diagnostic App', () => {
     mockedInvoke.mockImplementation(async (command) => {
       if (command === 'get_app_info') {
         throw new Error('bridge error');
+      }
+      if (command === 'get_encoder_info') {
+        return {
+          ffmpeg_available: true,
+          ffmpeg_path: 'ffmpeg.exe',
+          encoder_id: 'libx264',
+          label: 'CPU Fallback (x264)',
+          is_hardware: false,
+          diagnostic_message: null,
+        };
+      }
+      if (command === 'get_recording_status') {
+        return {
+          is_recording: false,
+          config: {
+            buffer_duration_secs: 30,
+            resolution: '1080p',
+            fps: 60,
+            hotkey: 'F8',
+            capture_mic: false,
+          },
+          active_encoder: null,
+          buffer_dir: 'C:/Temp/clipai-buffer',
+          clips_dir: 'C:/Local/clips',
+          last_error: null,
+        };
+      }
+      if (command === 'list_local_clips') {
+        return [];
       }
       if (command === 'get_stored_refresh_token') {
         return storedToken;
