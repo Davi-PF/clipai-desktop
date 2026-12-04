@@ -24,9 +24,9 @@ flowchart LR
     subgraph Core["Native Rust Core (src-tauri/src)"]
         Tray["tray/ (Implemented Sprint 0)"]
         Auth["auth/ (Implemented Sprint 1)"]
-        Hotkey["hotkey/ (Planned Sprint 2)"]
-        Capture["capture/ (Planned Sprint 2)"]
-        Encoder["encoder/ (Planned Sprint 2/3)"]
+        Hotkey["hotkey/ (Implemented Sprint 2)"]
+        Capture["capture/ (Implemented Sprint 2)"]
+        Encoder["encoder/ (Implemented Sprint 2)"]
         Upload["upload/ (Planned Sprint 3)"]
     end
 
@@ -70,9 +70,9 @@ flowchart LR
 | `commands/` (`commands.rs` in Sprint 0) | **Sprint 0** | Thin `#[tauri::command]` boundary functions (`get_app_info` in Sprint 0), input validation, and typed serializable DTOs. |
 | `tray/` (`tray.rs`) | **Sprint 0** | Native Windows System Tray icon (`tray-icon` feature), PT-BR context menu (`Abrir CLIPAÍ`, `Sair`), left-click window restore, and `CloseRequested` hide-to-tray interception. |
 | `auth/` (`mod.rs`, `deep_link.rs`, `keyring_store.rs`) | **Sprint 1** | Deep Link callback handling (`clipai://auth/callback?code=...&state=...`), single-instance handoff, CSRF `state` validation, one-time code exchange with `clipai-api`, Refresh Token persistence via `keyring`, and in-memory `access_token` single-flight refresh. |
-| `hotkey/` | *Sprint 1/2* | Global keyboard shortcut registration (`F8` default) via `tauri-plugin-global-shortcut` with conflict detection and user-configurable rebinding. |
-| `capture/` | *Sprint 2* | Foreground active game window detection (Win32), WGC frame acquisition (`windows` crate), and WASAPI Loopback + optional microphone audio stream capture. |
-| `encoder/` | *Sprint 2/3* | Hardware encoder detection (`NVENC` -> `AMF` -> `QuickSync`), circular Replay Buffer (`30s` / `60s`, `720p` / `1080p` @ `60fps`), lossless/fast clip trimming, and WebP thumbnail extraction. |
+| `hotkey/` (`mod.rs`) | **Sprint 2** | Global keyboard shortcut registration (`F8` default) via `tauri-plugin-global-shortcut` with conflict reporting and runtime rebinding. |
+| `capture/` (`mod.rs`, `config.rs`, `game_detector.rs`, `segments.rs`, `audio_loopback.rs`) | **Sprint 2** | Foreground active game window detection (Win32 read-only), circular MPEG-TS Replay Buffer (`30s` / `60s`, `720p` / `1080p`), WASAPI Loopback + optional mic audio streaming, and local `.mp4` clip saving (`clip_<timestamp>.mp4`). |
+| `encoder/` (`mod.rs`) | **Sprint 2** | FFmpeg resolution (sidecar / `PATH`) and hardware H.264 encoder probing (`h264_nvenc` -> `h264_amf` -> `h264_qsv` -> `libx264`). |
 | `upload/` | *Sprint 3* | 3-phase Presigned URL upload pipeline with `clipai-api`, streaming `PUT` to Cloudflare R2 with real-time progress events, upload confirmation, and automatic clipboard copy of `/c/[slug]`. |
 
 ---
